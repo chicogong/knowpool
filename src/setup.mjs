@@ -21,24 +21,33 @@ export async function installSkill(vault) {
   return { installed: target };
 }
 
+async function cloneEndpoint(url, base) {
+  const remote = !path.isAbsolute(url) && /^[^/\\:]+:/.test(url);
+  if (remote) return url;
+  const local = path.resolve(base, url);
+  return await statOrNull(local) ? fs.realpath(local) : local;
+}
+
 async function cloneVault(root, url, mode) {
   requireThat(url && !url.startsWith('-') && !url.includes('::') && !/[\r\n]/.test(url), 'REMOTE', 'Use an ordinary Git URL or path');
   if (/^https?:/i.test(url)) {
     const parsed = new URL(url);
     requireThat(!parsed.username && !parsed.password, 'REMOTE', 'Use a credential helper for HTTPS authentication');
   }
+  const endpoint = await cloneEndpoint(url, process.cwd());
   await fs.mkdir(path.dirname(root), { recursive: true });
   if (await statOrNull(root)) {
     if ((await fs.readdir(root)).length) {
       const existing = await openVault(root);
-      requireThat(git(root, 'remote', 'get-url', 'origin').trim() === url
+      const origin = git(root, 'remote', 'get-url', 'origin').trim();
+      requireThat(await cloneEndpoint(origin, root) === endpoint
         && (!mode || existing.config.mode === mode), 'VAULT', 'Existing vault points to a different remote or mode');
       return existing;
     }
   }
   const staging = await fs.mkdtemp(path.join(path.dirname(root), '.knowpool-clone-'));
   try {
-    git(path.dirname(root), 'clone', '--', url, staging);
+    git(path.dirname(root), 'clone', '--', endpoint, staging);
     const clone = await openVault(staging);
     requireThat(!mode || clone.config.mode === mode, 'MODE', 'Cloned vault has a different mode');
     await fs.rename(staging, root);

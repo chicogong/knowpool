@@ -2,7 +2,7 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { atomicText, dir, git, isHash, json, readFile, requireThat, sha, statOrNull } from './io.mjs';
-import { allowContribution, idOf, idTypes } from './vault.mjs';
+import { allowContribution, idOf, idTypes, localMainCommit } from './vault.mjs';
 import { readAt, validateLocator } from './sources.mjs';
 
 const types = ['note', 'research', 'decision'];
@@ -58,9 +58,7 @@ export async function workingNotes(vault) {
 
 export async function readableNotes(vault) {
   if (vault.config.mode === 'personal') return { ref: 'worktree', notes: await workingNotes(vault) };
-  const main = git(vault.root, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads/main')
-    .split('\n').find(line => line.startsWith('refs/heads/main '));
-  const ref = main?.split(' ')[1];
+  const ref = localMainCommit(vault);
   if (!ref) return { ref: 'unborn-main', notes: [] };
   const files = git(vault.root, 'ls-tree', '-r', '-z', '--name-only', ref, '--', 'knowledge').split('\0').filter(Boolean);
   const notes = files.filter(f => /^knowledge\/note_[^/]+\.md$/.test(f))

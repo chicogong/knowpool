@@ -8,21 +8,39 @@ import { snapshot } from './versioning.mjs';
 function portable(text) {
   let value = text.normalize('NFC').replace(/[\\/:*?"<>|\p{Cc}]/gu, '-').trim().replace(/[. ]+$/g, '');
   if (!value || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(value)) value = '_' + value;
-  while (Buffer.byteLength(value) > 165) value = [...value].slice(0, -1).join('');
   return value;
+}
+
+function fitBytes(text, budget) {
+  if (Buffer.byteLength(text) <= budget) return text;
+  let result = '';
+  for (const char of text) {
+    const size = Buffer.byteLength(char);
+    if (size > budget) break;
+    result += char;
+    budget -= size;
+  }
+  return result;
 }
 
 function allocate(label, id, used) {
   const name = portable(label);
-  const ext = path.extname(name);
-  const stem = name.slice(0, name.length - ext.length);
-  let candidate = name;
-  let suffix = 0;
-  while (used.has(candidate.normalize('NFKC').toLowerCase())) {
-    candidate = stem + '--' + id.split('_')[1].slice(0, 10) + (suffix++ ? '-' + suffix : '') + ext;
+  const extension = path.extname(name);
+  const stem = name.slice(0, name.length - extension.length);
+  let attempt = 0;
+  for (;;) {
+    const marker = attempt ? '--' + id.split('_')[1].slice(0, 10) + (attempt > 1 ? '-' + attempt : '') : '';
+    const budget = 255 - Buffer.byteLength(marker);
+    // Keep space for one complete stem character, even for an unusually long extension.
+    const ext = fitBytes(extension, budget - Math.min(4, Buffer.byteLength(stem)));
+    const candidate = fitBytes(stem, budget - Buffer.byteLength(ext)) + marker + ext;
+    const key = candidate.normalize('NFKC').toLowerCase();
+    if (!used.has(key)) {
+      used.add(key);
+      return candidate;
+    }
+    attempt++;
   }
-  used.add(candidate.normalize('NFKC').toLowerCase());
-  return candidate;
 }
 
 function csv(value) {

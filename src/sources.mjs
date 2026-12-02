@@ -3,8 +3,8 @@ import path from 'node:path';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { allowContribution, idOf, idTypes } from './vault.mjs';
-import { atomicText, checkBytes, copyBytes, dir, fingerprint, inside, json, objectPath, readFile,
+import { allowContribution, idOf, idTypes, localMainCommit } from './vault.mjs';
+import { atomicText, checkBytes, copyBytes, dir, fingerprint, git, inside, json, objectPath, readFile,
   requireThat, run, statOrNull, storeBytes } from './io.mjs';
 
 const adapter = fileURLToPath(new URL('./extract.py', import.meta.url));
@@ -33,6 +33,17 @@ export function parseManifest(text, id) {
 export async function manifest(vault, id) {
   idOf('source', id);
   return parseManifest(await readFile(path.join(await dir(vault.root, 'sources'), id + '.json')), id);
+}
+
+export async function readableManifest(vault, id) {
+  idOf('source', id);
+  if (vault.config.mode === 'team') {
+    const ref = localMainCommit(vault);
+    const file = 'sources/' + id + '.json';
+    if (ref && git(vault.root, 'ls-tree', '-z', '--name-only', ref, '--', file))
+      return parseManifest(git(vault.root, 'show', ref + ':' + file), id);
+  }
+  return manifest(vault, id);
 }
 
 export async function manifests(vault) {
@@ -93,8 +104,8 @@ export function validateLocator(source, at) {
   return Number(match[2]);
 }
 
-export async function readAt(vault, id, at) {
-  const m = await manifest(vault, id);
+export async function readAt(vault, id, at, lookup = manifest) {
+  const m = await lookup(vault, id);
   const number = validateLocator(m, at);
   const file = await verifiedPath(vault, m);
   let text;
@@ -115,7 +126,7 @@ export async function readAt(vault, id, at) {
 }
 
 export async function getSource(vault, id, name) {
-  const m = await manifest(vault, id);
+  const m = await readableManifest(vault, id);
   const out = path.resolve(name);
   const folder = await fs.realpath(path.dirname(out));
   const target = path.join(folder, path.basename(out));

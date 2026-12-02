@@ -66,6 +66,12 @@ export async function initVault(name, mode) {
   return { ...config, root, existing: false };
 }
 
+export function localMainCommit(vault) {
+  const name = 'refs/heads/' + vault.config.defaultBranch;
+  const refs = git(vault.root, 'for-each-ref', '--format=%(refname) %(objectname)', name);
+  return refs.split('\n').find(line => line.startsWith(name + ' '))?.slice(name.length + 1);
+}
+
 export function allowContribution(vault) {
   if (vault.config.mode === 'team') requireThat(branch(vault.root) !== vault.config.defaultBranch,
     'BRANCH', 'Create a contribution branch before changing team knowledge');

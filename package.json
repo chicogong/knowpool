@@ -1,6 +1,6 @@
 {
   "name": "knowpool",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/chicogong/knowpool.git" },
   "homepage": "https://github.com/chicogong/knowpool#readme",
@@ -11,5 +11,5 @@
   "bin": { "knowpool": "bin/knowpool.mjs" },
   "engines": { "node": ">=22" },
   "scripts": { "test": "node --test test/*.test.mjs", "demo": "node examples/demo.mjs" },
-  "files": ["bin/", "src/", "skills/", "docs/", "examples/"]
+  "files": ["bin/", "src/", "skills/", "docs/", "examples/", "test/"]
 }

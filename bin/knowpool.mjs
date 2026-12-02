@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
 import { branch, git, json, readFile, requireThat, withLock } from '../src/io.mjs';
 import { idOf, initVault, openVault } from '../src/vault.mjs';
-import { addSource, getSource, readAt } from '../src/sources.mjs';
+import { addSource, getSource, readAt, readableManifest } from '../src/sources.mjs';
 import { approve, createDraft, preview, readableNotes, search } from '../src/notes.mjs';
 import { changes, commit, pull, restore, sync, verify } from '../src/versioning.mjs';
 import { exportVault } from '../src/export.mjs';
@@ -66,7 +66,8 @@ function doctor() {
     const p = spawnSync(cmd, args, { encoding: 'utf8' });
     return p.status === 0 ? (p.stdout || p.stderr).split('\n')[0].trim() : null;
   };
-  return { node: process.version, git: version('git', ['--version']), rclone: version('rclone', ['version']),
+  return { node: process.version, git: version('git', ['--version']), gh: version('gh', ['--version']),
+    rclone: version('rclone', ['version']),
     python: version(process.env.KNOWPOOL_PYTHON || 'python3', ['--version']),
     pdftotext: version(process.env.KNOWPOOL_PDFTOTEXT || 'pdftotext', ['-v']) };
 }
@@ -102,7 +103,7 @@ async function main() {
       case 'source get': return getSource(vault, arg, need('out'));
       case 'source read':
         requireThat(need('at').length === 1, 'USAGE', 'Select one evidence locator');
-        return readAt(vault, arg, opt.at[0]);
+        return readAt(vault, arg, opt.at[0], readableManifest);
       case 'draft create':
         return createDraft(vault, { title: need('title'), bodyFile: need('body-file'), sources: need('source'),
           locators: need('at'), update: opt.update, type: opt.type, tags: opt.tag });
