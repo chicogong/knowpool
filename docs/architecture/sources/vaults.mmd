@@ -1,0 +1,14 @@
+flowchart LR
+    accTitle: 多仓检索和权限边界
+    accDescr: 跨仓搜索只访问本机显式注册的知识仓。每个仓独立核对仓 ID，按自身模式取视图，结果保留仓与版本。写入选定一个仓，Git 和原件分别授权。
+    Q["只读检索<br/>search --all"] --> R["本机注册表<br/>别名、路径、仓 ID"]
+    R --> P["个人仓<br/>已批准的工作区"]
+    R --> T["团队仓<br/>本机 main"]
+    P --> O["按仓返回结果<br/>仓 ID、ref 或错误"]
+    T --> O
+    W["单仓写入<br/>--context team"] --> B["团队贡献分支<br/>批准与提交"]
+    B -.->|PR 合并，再 pull| T
+    classDef core fill:#174e46,color:#ffffff,stroke:#174e46;
+    classDef file fill:#edf2f8,color:#233c57,stroke:#637e96;
+    class O core;
+    class P,T,B file;

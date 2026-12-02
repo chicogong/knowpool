@@ -1,0 +1,13 @@
+flowchart LR
+    accTitle: KnowPool 的组件与数据归属
+    accDescr: 用户可以直接调用 CLI，也可以由 Agent 按项目 Skill 调用它。笔记和清单随 Git 分支同步，原件按哈希存放，云端通过 Google Drive 回读。
+    A["AI 客户端<br/>项目 Skill"] -->|调用命令| C["KnowPool CLI<br/>校验与读写"]
+    U["人<br/>作者与审阅者"] -->|直接操作| C
+    C --> G["本地 Git 知识仓<br/>笔记、清单、配置"]
+    C --> O["本机原件库<br/>按 SHA-256 寻址"]
+    G -->|推分支| H["GitHub<br/>历史、差异、PR"]
+    O <-->|rclone 传输| D["Google Drive<br/>仓专属原件空间"]
+    classDef core fill:#174e46,color:#ffffff,stroke:#174e46;
+    classDef remote fill:#edf2f8,color:#233c57,stroke:#637e96;
+    class C core;
+    class H,D remote;

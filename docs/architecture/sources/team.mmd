@@ -1,0 +1,14 @@
+sequenceDiagram
+    accTitle: 一条团队贡献何时成为默认知识
+    accDescr: 作者在贡献分支本地批准并提交，回读原件后推 GitHub 并建 PR。审阅者对照变更和出处，合并后读者拉取本机 main 才能在默认搜索中看到新笔记。
+    participant A as 作者 · 贡献分支
+    participant G as GitHub · 知识仓
+    participant R as 领域审阅者
+    participant B as 读者 · 本机 main
+    A->>A: 批准草稿并 commit
+    A->>G: 回读通过，推贡献分支
+    A->>G: pr create 提交该版本
+    G-->>R: 查看 diff、引用与检查
+    R->>G: 核对原文后合并 main
+    B->>G: pull 获取 main 的新提交
+    B->>B: 校验、快进，再 search

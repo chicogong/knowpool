@@ -1,0 +1,12 @@
+flowchart LR
+    accTitle: 一次批准对应哪份草稿
+    accDescr: 草稿信封包含仓、笔记、修订基线和拟议全文。预览展示原文、证据和摘要。批准重验当前信封和笔记，成功写入，过时则返回给作者。
+    D["生成草稿<br/>draft create"] --> V["对照旧文、提案和出处<br/>draft show"]
+    V --> A{"按 digest 批准<br/>并比对基线"}
+    A -->|检查通过| N["写入目标笔记<br/>个人或贡献分支"]
+    A -->|提案改变| R["重新查看<br/>当前草稿"]
+    A -->|原笔记已更新| S["基于新版本<br/>重新起草"]
+    classDef core fill:#174e46,color:#ffffff,stroke:#174e46;
+    classDef warn fill:#fbf2e0,color:#654b22,stroke:#ad8748;
+    class N core;
+    class R,S warn;

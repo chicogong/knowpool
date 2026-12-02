@@ -2,6 +2,10 @@
 
 KnowPool 让个人和团队用 Git 维护可追溯的知识。AI 用同一套 CLI 查资料、提出修订。每条笔记引用固定版本的原件，可以定位到 PDF 的具体页、网页快照的段落或文本行。
 
+![KnowPool 组件与数据归属。人或 Agent 使用 CLI，Git 管笔记和清单，原件可同步到 Google Drive。](docs/architecture/svg/system.svg)
+
+[阅读七张架构图](docs/architecture/README.md) · [下载离线图册（PDF）](https://raw.githubusercontent.com/chicogong/knowpool/main/docs/architecture/knowpool-architecture.pdf)
+
 ## 安装与首次使用
 
 需要 Node.js 22+ 和 Git。从 GitHub Release 安装固定版本后，即可建立个人知识仓。

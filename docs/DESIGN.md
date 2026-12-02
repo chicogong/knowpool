@@ -31,6 +31,8 @@
 
 ## 架构与所有权
 
+总览图标出了 CLI、本机知识仓和两个远端各自持有的数据。[组件与数据归属](architecture/README.md#system)
+
 | 层 | 输入 / 输出 | Alpha 实现与扩展点 |
 | --- | --- | --- |
 | 人 / Agent Skill | 用户意图、授权仓、材料 → 检索请求或知识草稿 | 项目级 Skill 调用 CLI；只有仓库读权限的客户端可阅读已合并知识，通过可写端送审 |
@@ -58,31 +60,13 @@
 | 8 恢复和使用 | 新设备 / 接手成员 / 另一个 Agent | 克隆 Git，按仓 ID 找对应对象空间，`restore` 校验后落盘。`search → show → source read/get` 完成答案及原件复核 |
 | 9 维护及退出 | 作者或领域负责人 | 为旧结论建修订草稿，Git 保留历史。`source get` 取回单件原件，`export` 生成离线索引、Markdown、原件和 CSV。批量归档与保留期治理列入后续 |
 
-```mermaid
-sequenceDiagram
-    actor R as 作者 / 审阅者
-    participant A as 设备 A 的 CLI
-    participant S as 已选原件存储
-    participant G as Git 目标仓
-    participant B as 设备 B 的 CLI
-    R->>A: 导入原件，核对定位，批准本次修订
-    A->>A: 生成 Git 提交并固定提交号
-    A->>S: 写入对应仓域的不可变对象
-    S-->>A: 回读对象
-    A->>A: 比对 SHA-256 与字节数
-    alt 所有对象通过
-        A->>G: 推送该提交，无强推
-        B->>G: 克隆，或拉取目标提交
-        B->>S: 取回当前清单所需的对象
-        B->>B: 校验对象，已有仓再快进，按笔记定位原文
-    else 对象缺失或损坏
-        A-->>R: 返回错误，远端分支引用不前移
-    end
-```
+![同步和恢复的时序。原件先经云端回读校验，Git 才接收本次推送。读者先取齐原件，再快进已有的本地分支。](architecture/svg/sync.svg)
 
-离线演示中 S 是独立目录，G 是裸 Git 仓。云端适配器使用 rclone 将 Drive 对象重新下载并比对哈希；GitHub PR 合并后，另一检出目录可以用 pull 获取已合并版本。
+离线演示使用独立原件目录和裸 Git 仓。云端验收使用 Google Drive 和 GitHub。新检出可以 `restore` 当前版本，已有检出用 `pull` 校验并快进。[同步与恢复图解](architecture/README.md#sync)
 
 ## 团队贡献与修改历史
+
+贡献分支上的批准、托管端的 PR 合并和读者本机 `main` 的更新各有自己的生效点。[团队 PR 与默认知识](architecture/README.md#team)
 
 管理员初始化 `team` 仓，先将 `knowpool.json` 与 `.gitignore` 提交到 `main`。个人与项目贡献者从最新主分支拉取并各建分支；同一台机器上的不同任务可以用单独 clone，避免在同一工作区来回切换。示例中的两个分支操作在本地可执行：
 

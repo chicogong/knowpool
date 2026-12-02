@@ -1,0 +1,58 @@
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; color: #173b35; }
+body {
+  font-family: Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet {
+  width: 297mm;
+  height: 209.8mm;
+  padding: 9mm 13mm 8mm;
+  display: flex;
+  flex-direction: column;
+  break-after: page;
+}
+.sheet:last-child { break-after: auto; }
+header, footer { display: flex; align-items: baseline; justify-content: space-between; gap: 6mm; }
+header { border-bottom: 1px solid #a6c3bb; padding-bottom: 2.5mm; }
+header b { font-size: 20px; color: #14594b; }
+header span, footer { font-size: 12px; color: #4b645e; }
+h1 { color: #143d34; margin: 4mm 0 1mm; font-size: 34px; line-height: 1.3; }
+.lead { margin: 0; color: #39564f; font-size: 18px; line-height: 1.5; }
+.diagram, .layouts, .icons { flex: 1; min-height: 0; margin: 5mm 0; }
+.diagram { display: flex; gap: 5mm; }
+.diagram.wide { flex-direction: column; }
+figure {
+  flex: 1; min-width: 0; min-height: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 3mm;
+  border: 1px solid #d8e4df; border-radius: 3mm;
+}
+figure > svg { display: block; width: 100%; height: 100%; }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+.notes p { margin: 0; border-left: 2px solid #6e9d8b; padding-left: 3mm; color: #283f38; font-size: 15.5px; line-height: 1.7; }
+.side .notes { width: 29%; display: flex; flex-direction: column; justify-content: center; gap: 6mm; }
+code, pre { font-family: Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; }
+code { font-size: 0.85em; color: #155848; }
+footer { margin-top: auto; border-top: 1px solid #a6c3bb; padding-top: 2.5mm; }
+footer a { color: #245f55; text-underline-offset: 2px; }
+footer span { white-space: nowrap; }
+.layouts, .icons { display: grid; gap: 4mm; }
+.layouts { grid-template-columns: 1fr 1fr; }
+.layouts article, .icons article {
+  border: 1px solid #d8e4df; background: #f8faf8; border-radius: 3mm;
+  padding: 5mm; min-width: 0;
+}
+.layouts h2, .icons h2 { font-size: 18px; color: #19473c; line-height: 1.4; margin: 0 0 3mm; }
+.layouts article { display: flex; flex-direction: column; }
+.layouts pre { margin: 0 0 2mm; font-size: 13.4px; line-height: 1.5; color: #304944; }
+.layouts article p { margin: auto 0 0; padding-top: 2.5mm; border-top: 1px solid #d8e4df; font-size: 13px; line-height: 1.55; color: #39564f; }
+.layouts.count-4 article { padding: 3.5mm 4mm; }
+.layouts.count-4 pre { font-size: 12.5px; line-height: 1.45; }
+.icons { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.icons article { display: flex; gap: 5mm; align-items: center; }
+.icons svg { width: 17mm; height: 17mm; flex: none; }
+.icons h2 { margin: 0 0 1mm; }
+.icons p { color: #47665c; margin: 0; font-size: 14px; }

@@ -1,0 +1,11 @@
+flowchart LR
+    accTitle: 从知识仓到可离线交接的目录
+    accDescr: 导出读取个人工作区或团队本机 main 的笔记和清单，复制并校验原件，完成后交付索引、Markdown、原件和 CSV。
+    P["个人仓<br/>已批准的工作区"] --> E["export<br/>临时目录组装并校验"]
+    T["团队仓<br/>本机 main 快照"] --> E
+    E --> I["index.html<br/>笔记、出处和原件入口"]
+    E --> N["notes/<br/>标题命名的 Markdown"]
+    E --> F["originals/<br/>按原名取回的文件"]
+    E --> C["catalog.csv<br/>文件名、路径、哈希和大小"]
+    classDef core fill:#174e46,color:#ffffff,stroke:#174e46;
+    class E core;

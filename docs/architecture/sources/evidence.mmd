@@ -1,0 +1,13 @@
+flowchart LR
+    accTitle: 一条结论如何追到原件
+    accDescr: 笔记里的每个引用都包含来源 ID 和定位。来源清单记录完整哈希、大小和文件名，CLI 据此取回同一版本的 HTML 或 PDF 原件。
+    N["已批准笔记<br/>试点的端点设置"] --> A["HTML 引用<br/>来源 ID ＋ para:2"]
+    N --> B["PDF 引用<br/>来源 ID ＋ page:2"]
+    A --> M["网页清单<br/>SHA-256、大小、原名"]
+    B --> P["PDF 清单<br/>SHA-256、大小、原名"]
+    M --> W["review.html<br/>32 段录音 · 450 毫秒"]
+    P --> F["two-pages.pdf<br/>第 2 页确认样本数"]
+    classDef core fill:#174e46,color:#ffffff,stroke:#174e46;
+    classDef file fill:#edf2f8,color:#233c57,stroke:#637e96;
+    class N core;
+    class W,F file;

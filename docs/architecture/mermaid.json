@@ -1,0 +1,18 @@
+{
+  "theme": "base",
+  "htmlLabels": false,
+  "markdownAutoWrap": false,
+  "themeCSS": ".edgeLabel rect.background { fill: #ffffff !important; opacity: 1 !important; }",
+  "deterministicIds": true,
+  "deterministicIDSeed": "knowpool-architecture",
+  "fontFamily": "Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif",
+  "themeVariables": {
+    "fontSize": "18px", "primaryColor": "#e7f3ef", "primaryBorderColor": "#287265", "primaryTextColor": "#173b35",
+    "lineColor": "#526b70", "secondaryColor": "#edf2f8", "tertiaryColor": "#fbf4e7", "edgeLabelBackground": "#ffffff",
+    "actorBkg": "#e7f3ef", "actorBorder": "#287265", "actorTextColor": "#173b35", "actorLineColor": "#95aba8",
+    "signalColor": "#37575c", "signalTextColor": "#193d42", "labelBoxBkgColor": "#fbf4e7", "labelBoxBorderColor": "#a68751",
+    "labelTextColor": "#62491b", "loopTextColor": "#62491b", "noteBkgColor": "#f8f4e9", "noteBorderColor": "#b89a60", "noteTextColor": "#503e20"
+  },
+  "flowchart": { "htmlLabels": false, "curve": "linear", "wrappingWidth": 250, "minNodeWidth": 136, "nodeSpacing": 30, "rankSpacing": 38, "padding": 14, "diagramPadding": 12, "useMaxWidth": false },
+  "sequence": { "useMaxWidth": false, "diagramMarginX": 16, "diagramMarginY": 10, "actorMargin": 30, "width": 136, "height": 40, "messageMargin": 15, "mirrorActors": false, "actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 16 }
+}
