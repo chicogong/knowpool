@@ -1,7 +1,11 @@
 {
   "name": "knowpool",
-  "version": "0.1.0-dev.0",
-  "private": true,
+  "version": "0.1.0-alpha.1",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/chicogong/knowpool.git" },
+  "homepage": "https://github.com/chicogong/knowpool#readme",
+  "bugs": { "url": "https://github.com/chicogong/knowpool/issues" },
+  "publishConfig": { "access": "public", "tag": "alpha" },
   "description": "Git-native, source-backed knowledge for individuals and teams",
   "type": "module",
   "bin": { "knowpool": "bin/knowpool.mjs" },

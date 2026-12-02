@@ -11,4 +11,6 @@ description: 在指定 KnowPool 知识仓中查阅带来源的知识、归档原
 
 **审核和提交**　用 `draft show <draft_id>` 展示具体修改、证据和 digest。按用户授权对这一版本执行 `approve <draft_id> --digest <值>`。草稿或基线变化后重新展示。用户仅要求草拟时以草稿为交付。`commit --message …` 创建本地提交。团队贡献通过 PR 由领域负责人合并，分支上的 approve 只是准备好送审的内容。
 
-**同步和恢复**　当前 `sync --git-dir <本地裸仓> --store <独立目录>` 支持目录后端。执行前核对请求涵盖的目标和数据范围。返回 `synced-local` 表示该目录已校验，云端状态仍需相应后端验证。其他检出目录可用 `restore --store …` 和 `verify`。出现分叉、摘要不符、对象缺失或证据无法提取时，向用户报告具体文件、版本或定位及错误，保留现有知识。客户端只有仓库读权限时，交付带出处的答案或可供写入端审阅的草案。
+**同步和恢复**　核对请求中的仓、目标和数据范围。目录后端用 `sync --git-dir <裸仓> --store <独立目录>`，GitHub 与 Google Drive 用 `sync --remote origin --cloud <rclone名:目录>`。云端成功回执包含固定提交和已回读校验的对象数。团队分支同步后按授权用 `pr create --title … --body-file …` 送审。另一检出用 `restore` 或 `pull --remote origin` 加相同的存储参数；用 `verify` 和 `source read` 复核。分叉、损坏或缺证据时保留现有知识并报告具体原因。
+
+**多仓和移交**　显式注册的仓可以用 `--context NAME` 选择。跨仓只读检索使用 `search QUERY --all`，在回答中保留命中来源的仓名和版本。用户要求离线移交时，用 `export --out <新目录>`，交付其中的 index.html、Markdown、原件和清单。团队导出使用本机已合并的 main。客户端只有读取权限时，交付有来源的答案或候审草案。

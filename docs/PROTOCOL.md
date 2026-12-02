@@ -1,6 +1,6 @@
 # 数据协议与 CLI 契约
 
-协议 `format: 1`，实现 `0.1.0-dev.0`。所有时间由 CLI 以 UTC ISO 8601 写入。ID 可移植，仓库中的数据不记录开发者的 home 路径、令牌、设备名或具体存储账号。正文、来源 URL 与原始文件名仍可能含有作者提供的敏感信息，提交者需要按目标仓的可见范围检查内容。
+协议 `format: 1`，实现 `0.1.0-alpha.1`。所有时间由 CLI 以 UTC ISO 8601 写入。ID 可移植，仓库中的数据不记录开发者的 home 路径、令牌、设备名或具体存储账号。正文、来源 URL 与原始文件名仍可能含有作者提供的敏感信息，提交者需要按目标仓的可见范围检查内容。
 
 ## 一个知识仓的布局
 
@@ -85,6 +85,8 @@ front matter 是 YAML 的一个受限子集，每行一个键，值须能单独�
 | 命令 | 主要结果 / 约束 |
 | --- | --- |
 | `doctor` / `init [--mode team]` | 返回本机已发现的工具版本；在新路径或空目录原子初始化仓，已有同一仓返回其 ID |
+| `setup [--clone URL] [--mode team]` | 初始化或加入仓，安装本机 Skill，返回依赖诊断；既有安装可重入 |
+| `vault register NAME` / `vault list` / `search QUERY --all` | 显式注册仓路径与仓 ID。命令可用 `--context NAME`；跨仓搜索逐仓返回版本和错误 |
 | `source add FILE [--url URL]` | 返回清单与 duplicate；先流式写临时对象并计算哈希，再发布对象和清单 |
 | `source read ID --at LOC` / `source get ID --out FILE` | 返回校验后的原文片段 / 原件。导出目标父目录需存在；已存在同内容可重入，异内容保留并报错 |
 | `draft create --title T --body-file F --source S --at LOC` | 返回 draft、note、base、digest。可重复来源与定位参数；`--update NOTE` 指定修订目标 |
@@ -92,9 +94,13 @@ front matter 是 YAML 的一个受限子集，每行一个键，值须能单独�
 | `search QUERY` / `show NOTE` | 读正式条目并返回读取视图。个人为本地已批准的工作区，团队为本机 main 的提交号 |
 | `verify` / `status` / `history` | 检查当前原件哈希、字节数、笔记及引用结构；列出当前分支和改动；返回提交号、作者时间、主题 |
 | `commit --message M` | 审核工作区后只暂存并提交协议路径。发现与操作无关的已暂存文件时停止；Git 身份由用户配置 |
-| `sync --git-dir BARE --store DIR` | 仅针对两个显式的、本机可访问的独立目录。检查提交历史，校验目标原件后推送所选分支 |
-| `restore --store DIR` | 根据当前检出的清单恢复对象，回读校验，再校验笔记引用。需先克隆或切换到要恢复的版本 |
-| `skill install` | 安装到当前仓的 `.agents/skills/knowpool/`。现有相同文件可重入，自定义版本保留并报错 |
+| `sync` | 选择 `--remote NAME` 或 `--git-dir BARE`，搭配 `--cloud NAME:FOLDER` 或 `--store DIR`。校验历史和原件后推送固定提交；空远端从 main 开始 |
+| `restore --cloud NAME:FOLDER` / `restore --store DIR` | 为当前检出的清单恢复并校验对象；已有对象被重新计算哈希 |
+| `pull --remote NAME` 加存储参数 | 取回远端，校验仓 ID 和目标快照，恢复所需对象，最后快进。分叉停下；本地领先时报告两个提交 |
+| `export --out DIR` | 输出 HTML 索引、带相对来源链接的 Markdown、原件及 CSV。目标为新目录或空目录；生成中断保留已有文件 |
+| `pr create --title T --body-file FILE` / `pr status` | 在团队贡献分支上通过已授权的 gh 打开或查询 PR。创建前核对远端分支与被审提交一致 |
+| `verify --metadata-only` | 在无原件缓存的干净 clone 检查清单、引用和 Git 跟踪路径。完整字节验证使用普通 verify |
+| `skill install` | 安装到当前仓的 `.agents/skills/knowpool/`；可更新已知原版，自定义文件保留并报错 |
 
 `verify` 检查结构、引用类型与字节完整性。用 `source read` 实际解析锚点可确认该位置有可提取原文；草稿创建和批准都会执行这个步骤。摘要不是授权凭据。持有仓写权限的用户可以直接编辑 Git 文件；托管端保护与人类审阅决定团队的采纳。
 
@@ -110,12 +116,12 @@ front matter 是 YAML 的一个受限子集，每行一个键，值须能单独�
 | 状态 | 谁能证明 | 下一步 |
 | --- | --- | --- |
 | `local-ready` | 本机归档对象读回与来源清单一致 | 可离线引用，选定目标后复制 |
-| `synced-local` | **本基线的 sync 返回值**。独立目录已校验；裸仓已接收固定提交 | 在新目录 clone，restore 并核对原件。目标若碰巧在网盘同步目录，状态仍是 synced-local |
-| `upload-pending` / `cloud-unverified` | Beta 后端得知待上传、或仅有客户端进度及不充分的服务端元数据 | 保留本地清单和可续传任务，等待后端读回 |
-| `remote-verified` / `synced` | Beta 后端从远端验证字节；随后 Git 托管端接收对应提交 | 新设备重新授权并恢复；两步各记录回执 |
+| `synced-local` | 目录或本地 rclone 后端已校验，Git 已接收固定提交 | 在新目录 clone，restore 并核对原件。目标若碰巧在网盘同步目录，状态仍是 synced-local |
+| `upload-pending` / `cloud-unverified` | 后续持久任务状态，表示等待上传或服务端证据不足 | 保留本地清单和可续传任务，等待后端读回 |
+| `remote-verified` / `synced` | Google Drive 适配器回读验证对象，再将固定提交推到配置的 Git 远端；完成后 CLI 返回 synced | 在新的检出目录使用同一仓域的存储恢复 |
 | `unavailable` | 恢复时后端拒绝、对象缺失或校验失败 | 说明具体来源与错误，保留已有检出和本地原件 |
 
-基线固定 HEAD，遍历其可达提交，拒绝异仓历史、意外文件类型或路径，验证各版本中的笔记均有对应来源；即使一份清单已从当前版本删除，旧版本引用的原件仍需可恢复。目标裸仓须为空或属于同一仓。对象复制按哈希幂等，回读通过后执行一次无强推的 ref 更新。中断可能在原件空间留下尚未被远端 Git 引用的对象，重试可复用已校验对象。无自动垃圾回收。恢复只取当前检出所需对象，回看历史可用单独 clone 检出旧提交再执行 `restore`。
+基线固定 HEAD，遍历其可达提交，拒绝异仓历史、意外文件类型或路径，验证各版本中的笔记均有对应来源；即使一份清单已从当前版本删除，旧版本引用的原件仍需可恢复。目标 Git 仓须为空或属于同一仓。对象复制按哈希幂等，回读通过后执行一次无强推的 ref 更新。中断可能在原件空间留下尚未被远端 Git 引用的对象，重试可复用已校验对象。无自动垃圾回收。恢复只取当前检出所需对象，回看历史可用单独 clone 检出旧提交再执行 `restore`。
 
 | 现象 / 错误码示例 | 可以采取的恢复操作 |
 | --- | --- |
@@ -128,3 +134,9 @@ front matter 是 YAML 的一个受限子集，每行一个键，值须能单独�
 | 目标仓 ID 不匹配 | 返回 `VAULT`，重新选择属于该仓的 Git 与原件目标；跨域转移需形成独立、经授权的新贡献 |
 
 本地文件系统需支持同卷临时文件、硬链接和原子改名。协议本身只依赖字节及摘要；不具备这些文件系统能力的云后端应实现独立上传、远端读取和确认逻辑。Alpha 的全历史校验以正确性为先；Beta 需在相同可信基线下按提交 / blob 缓存校验结果，并测量规模上限。
+
+## 导出与本机配置
+
+导出过程中按标题生成笔记名，文件名按 Unicode 规范化和大小写比较，重名追加摘要；笔记中的 PDF 链接带物理页片段。个人导出当前工作区，团队导出本机 main 的笔记和同一提交的来源清单。对象先写入临时导出目录并校验，全部成功后原子改名。
+
+别名只在显式注册时写入本机配置，优先使用 KNOWPOOL_CONFIG_DIR，其次使用 XDG_CONFIG_HOME 下的 knowpool 或用户 .config/knowpool。每次解析别名都会比对仓 ID。Google Drive 通过 rclone 已配置的命名 remote 访问；KnowPool 不保存后端凭据。
