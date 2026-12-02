@@ -4,13 +4,21 @@ KnowPool 让个人和团队用 Git 维护可追溯的知识。AI 用同一套 CL
 
 ## 安装与首次使用
 
-需要 Node.js 22+ 和 Git。公开预览使用 npm 的 `alpha` 标签。
+需要 Node.js 22+ 和 Git。从 GitHub Release 安装固定版本后，即可建立个人知识仓。
+
+```sh
+npm install --global https://github.com/chicogong/knowpool/releases/download/v0.1.0-alpha.1/knowpool-0.1.0-alpha.1.tgz
+knowpool doctor
+knowpool setup --vault ./vault-personal
+```
+
+npm Registry 使用 `alpha` 标签分发预览版。标签上线后可用 `npx` 直接建仓。
 
 ```sh
 npx --yes knowpool@alpha setup --vault ./vault-personal
 ```
 
-在计划长期使用的机器上也可以全局安装：
+也可以通过 Registry 全局安装同一预览版。
 
 ```sh
 npm install --global knowpool@alpha
