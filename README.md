@@ -11,24 +11,12 @@ KnowPool 让个人和团队用 Git 维护可追溯的知识。AI 用同一套 CL
 需要 Node.js 22+ 和 Git。从 GitHub Release 安装固定版本后，即可建立个人知识仓。
 
 ```sh
-npm install --global https://github.com/chicogong/knowpool/releases/download/v0.1.0-alpha.1/knowpool-0.1.0-alpha.1.tgz
+npm install --global https://github.com/chicogong/knowpool/releases/download/v0.1.0-alpha.2/knowpool-0.1.0-alpha.2.tgz
 knowpool doctor
 knowpool setup --vault ./vault-personal
 ```
 
-npm Registry 使用 `alpha` 标签分发预览版。标签上线后可用 `npx` 直接建仓。
-
-```sh
-npx --yes knowpool@alpha setup --vault ./vault-personal
-```
-
-也可以通过 Registry 全局安装同一预览版。
-
-```sh
-npm install --global knowpool@alpha
-knowpool doctor
-knowpool setup --vault ./vault-personal
-```
+发布者批准 npm 预发布包后，可以用 `npm view knowpool dist-tags --json` 查询公开标签。出现 `alpha` 时即可通过 `npm install --global knowpool@alpha` 安装。
 
 `setup` 初始化独立 Git 仓，并安装项目级 Agent Skill。已有知识仓可直接加入：
 
@@ -38,12 +26,34 @@ knowpool setup --clone https://github.com/OWNER/VAULT.git --vault ./vault-team
 
 在支持本地命令和项目 Skill 的 Agent 中打开知识仓后，可以说“从试点复盘第 2、3 段提炼结论，做成草稿，把原文和改动给我看”。草稿绑定目标笔记的基线和本次实际内容，旧批复无法覆盖更新的笔记。
 
-## 保存、找回与导出
+## 保存第一条可查证的知识
+
+以下命令在临时目录里建一个个人仓。示例只需要 Node.js 和 Git，可以在 macOS 或 Linux 的同一终端逐段运行。先保存两行原文，检查引用位置，再提出一条结论。
 
 ```sh
-knowpool source add ./review.html --vault ./vault-personal
-knowpool search "端点阈值" --vault ./vault-personal
-knowpool export --vault ./vault-personal --out ./knowledge-export
+cd "$(mktemp -d)"
+kp() { knowpool --vault ./vault-personal "$@"; }
+kp setup
+printf '%s\n' '语音试点复盘' '本轮端点阈值为 450 毫秒。' > review.txt
+kp source add ./review.txt > source.json
+source_id=$(node -p 'require("./source.json").id')
+kp source read "$source_id" --at line:2
+
+printf '%s\n' '本轮语音试点采用 450 毫秒的端点阈值。' > decision.md
+kp draft create --title '语音试点' --body-file decision.md \
+  --source "$source_id" --at line:2 > draft.json
+draft_id=$(node -p 'require("./draft.json").draft')
+kp draft show "$draft_id" > preview.json
+cat preview.json
+```
+
+核对 `markdown` 中的拟议正文和 `evidence` 中的原文。确认后，在同一终端批准这版草稿。此时检索会返回带引用的条目。
+
+```sh
+digest=$(node -p 'require("./preview.json").digest')
+kp approve "$draft_id" --digest "$digest"
+kp search '端点阈值'
+kp export --out ./knowledge-export
 ```
 
 导出目录带 `index.html`、可读 Markdown、原件和 `catalog.csv`。索引和笔记中的链接直达原件，PDF 链接保留物理页码。已有用户文件受保护。同名文件按哈希消歧。团队导出以本机已合并的 main 为准。
@@ -58,7 +68,7 @@ knowpool search "端点阈值" --all
 
 ## GitHub 与 Google Drive
 
-Git 保存 Markdown、清单和审核历史。原件由仓主保存。首次配置时准备专属 Git 远端和自己的 rclone Google Drive 目录。以下示例假设 Git 的 `origin` 和 rclone 的 `gdrive:` 已经配好。
+Git 保存 Markdown、清单和审核历史。原件由仓主保存。首次配置时准备专属 Git 远端和自己的 rclone Google Drive 目录。以下示例假设已配置 Git 作者姓名、邮箱、仓的 `origin` 和 rclone 的 `gdrive:`。
 
 ```sh
 knowpool commit --vault ./vault-personal --message "Record the pilot decision"

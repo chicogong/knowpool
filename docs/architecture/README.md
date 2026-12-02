@@ -1,6 +1,6 @@
 # KnowPool 架构图册
 
-本册对应 `0.1.0-alpha.1` 与知识仓协议 `format: 1`。第一次了解产品可以先读组件图，再跟着语音试点样本，从笔记追到网页和 PDF 的原文。带图的离线版可直接转交给团队。
+图册绘制于 `0.1.0-alpha.1`，适用于 `0.1.0-alpha.2` 的知识仓协议 `format: 1`。第一次了解产品可以先读组件图，再跟着语音试点样本，从笔记追到网页和 PDF 的原文。带图的离线版可直接转交给团队。
 
 [下载离线图册（PDF）](https://raw.githubusercontent.com/chicogong/knowpool/main/docs/architecture/knowpool-architecture.pdf) · [全流程设计](../DESIGN.md) · [讨论原稿与候选图标](../design-history/README.md)
 
@@ -113,6 +113,8 @@ Git 记录笔记、来源清单和历史。原件保存在本机的内容寻址�
 [可编辑图源](sources/export.mmd) · [导出实现](../../src/export.mjs) · [导出与重名回归](../../test/release.test.mjs) · [导出协议](../PROTOCOL.md#导出与本机配置)
 
 ## 实现范围与验证证据
+
+团队成员在较早的贡献分支也能从已合并条目追到 main 记录的来源。长中文名导出后仍保留文件类型。这两条路径和安装包中的资料链接均有[端到端回归](../../test/audit.test.mjs)。
 
 当前按文件检索标题、正文和标签。HTML 用 Python 标准库取段，文字 PDF 用 Poppler 取页，SQLite 在导入时使用在线备份生成一致快照。Office 文件和扫描件可以原样归档。OCR、Office 内部定位、QMD、MCP 及其他云存储适配器进入后续评测。
 
