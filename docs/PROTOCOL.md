@@ -4,6 +4,8 @@
 
 ## 一个知识仓的布局
 
+从笔记的来源 ID 到具体页、段或行的查询路径见[从结论追到原件](architecture/README.md#evidence)。读者接手普通文件夹时的目录与链接见[离线导出与移交](architecture/README.md#export)。
+
 ```text
 vault-team-speech/
   .git/

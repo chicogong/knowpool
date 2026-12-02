@@ -1,0 +1,18 @@
+sequenceDiagram
+    accTitle: 云端同步和干净检出的恢复顺序
+    accDescr: 作者固定提交，遍历可达历史，向 Drive 写原件并下载校验。失败时本次不推送 Git。成功后读者获取目标提交，取齐并校验原件，再快进已有分支。
+    participant A as 作者 · sync
+    participant D as Google Drive
+    participant G as Git 远端
+    participant B as 读者 · pull
+    A->>A: 固定 HEAD，检查历史
+    A->>D: 按仓和哈希写入所需原件
+    D-->>A: 下载原件字节供作者核验
+    alt 哈希与大小全部通过
+        A->>G: 推送固定提交
+        B->>G: fetch 已发布的目标提交
+        B->>D: 取回本机缺少的目标原件
+        B->>B: 校验后快进并 verify
+    else 缺件或校验失败
+        A->>A: 报错，本次不推分支
+    end
