@@ -1,0 +1,134 @@
+import * as fs from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { atomicText, dir, git, isHash, json, readFile, requireThat, sha, statOrNull } from './io.mjs';
+import { allowContribution, idOf, idTypes } from './vault.mjs';
+import { readAt, validateLocator } from './sources.mjs';
+
+const types = ['note', 'research', 'decision'];
+async function noteFile(vault, id) {
+  idOf('note', id);
+  return path.join(await dir(vault.root, 'knowledge'), id + '.md');
+}
+async function draftFile(vault, id) {
+  idOf('draft', id);
+  return path.join(await dir(vault.local, 'drafts'), id + '.json');
+}
+function formatMarkdown(fields, body) {
+  const lines = Object.entries(fields).map(([key, value]) => key + ': ' + JSON.stringify(value));
+  return ['---', ...lines, '---', '', body.trim(), ''].join('\n');
+}
+
+export function parseNote(text, id) {
+  idOf('note', id);
+  const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text.replaceAll('\r\n', '\n'));
+  requireThat(match, 'FORMAT', 'Missing front matter in ' + id);
+  const meta = Object.create(null);
+  for (const line of match[1].split('\n')) {
+    const pair = /^([a-z]+):\s*(.+)$/.exec(line);
+    requireThat(pair && !Object.hasOwn(meta, pair[1]), 'FORMAT', 'Invalid front matter in ' + id);
+    meta[pair[1]] = JSON.parse(pair[2]);
+  }
+  requireThat(meta.format === 1 && meta.id === id && typeof meta.title === 'string' && meta.title.trim()
+    && types.includes(meta.type) && Array.isArray(meta.tags) && meta.tags.every(t => typeof t === 'string')
+    && Array.isArray(meta.sources) && meta.sources.length && typeof meta.created === 'string'
+    && typeof meta.updated === 'string' && match[2].trim(), 'FORMAT', 'Invalid note: ' + id);
+  for (const ref of meta.sources) {
+    idOf('source', ref.id);
+    requireThat(typeof ref.at === 'string', 'LOCATOR', 'Missing evidence locator');
+  }
+  return { ...meta, body: match[2].trim() };
+}
+
+export function checkReferences(note, sources) {
+  for (const ref of note.sources) {
+    const source = sources.get(ref.id);
+    requireThat(source, 'SOURCE', 'Missing source ' + ref.id + ' in ' + note.id);
+    validateLocator(source, ref.at);
+  }
+}
+
+export async function workingNotes(vault) {
+  const files = await fs.readdir(await dir(vault.root, 'knowledge'));
+  return Promise.all(files.filter(f => f.endsWith('.md') && idTypes.note.test(f.slice(0, -3))).sort().map(async f => {
+    const id = f.slice(0, -3);
+    return parseNote(await readFile(await noteFile(vault, id)), id);
+  }));
+}
+
+export async function readableNotes(vault) {
+  if (vault.config.mode === 'personal') return { ref: 'worktree', notes: await workingNotes(vault) };
+  const main = git(vault.root, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads/main')
+    .split('\n').find(line => line.startsWith('refs/heads/main '));
+  const ref = main?.split(' ')[1];
+  if (!ref) return { ref: 'unborn-main', notes: [] };
+  const files = git(vault.root, 'ls-tree', '-r', '-z', '--name-only', ref, '--', 'knowledge').split('\0').filter(Boolean);
+  const notes = files.filter(f => /^knowledge\/note_[^/]+\.md$/.test(f))
+    .map(f => parseNote(git(vault.root, 'show', ref + ':' + f), path.basename(f, '.md')));
+  return { ref, notes };
+}
+
+export async function createDraft(vault, { title, bodyFile, sources, locators, update, type, tags }) {
+  requireThat(title.trim() && sources.length && sources.length === locators.length,
+    'INPUT', 'Give a title and one locator per source');
+  const refs = sources.map((id, index) => ({ id: idOf('source', id), at: locators[index] }));
+  for (const ref of refs) await readAt(vault, ref.id, ref.at);
+  const note = update ? idOf('note', update) : 'note_' + randomUUID();
+  const before = update ? await readFile(await noteFile(vault, note)) : null;
+  const previous = before && parseNote(before, note);
+  const now = new Date().toISOString();
+  const markdown = formatMarkdown({
+    format: 1, id: note, title: title.trim(), type: type ?? previous?.type ?? 'note',
+    tags: tags ?? previous?.tags ?? [], created: previous?.created ?? now, updated: now, sources: refs
+  }, await readFile(path.resolve(bodyFile)));
+  parseNote(markdown, note);
+  const draft = 'draft_' + randomUUID();
+  const record = { vault: vault.config.id, draft, note, base: before === null ? null : sha(before), markdown };
+  const bytes = json(record);
+  await atomicText(await draftFile(vault, draft), bytes);
+  return { draft, note, base: record.base, digest: sha(bytes) };
+}
+
+async function loadDraft(vault, id) {
+  const bytes = await readFile(await draftFile(vault, id));
+  const record = JSON.parse(bytes);
+  requireThat(record.vault === vault.config.id && record.draft === id
+    && (record.base === null || isHash(record.base)), 'DRAFT', 'Invalid draft or vault binding');
+  parseNote(record.markdown, record.note);
+  return { ...record, digest: sha(bytes) };
+}
+async function currentText(vault, note) {
+  const file = await noteFile(vault, note);
+  return await statOrNull(file) ? await readFile(file) : null;
+}
+
+export async function preview(vault, id) {
+  const draft = await loadDraft(vault, id);
+  const current = await currentText(vault, draft.note);
+  const evidence = [];
+  for (const ref of parseNote(draft.markdown, draft.note).sources) evidence.push(await readAt(vault, ref.id, ref.at));
+  const stale = current !== draft.markdown && (current === null ? null : sha(current)) !== draft.base;
+  return { ...draft, current, stale, evidence };
+}
+
+export async function approve(vault, id, digest) {
+  allowContribution(vault);
+  const draft = await loadDraft(vault, id);
+  requireThat(isHash(digest) && digest === draft.digest, 'REVIEW_CHANGED', 'Review the current draft and its digest');
+  const current = await currentText(vault, draft.note);
+  if (current === draft.markdown) return { note: draft.note, digest, repeated: true };
+  requireThat((current === null ? null : sha(current)) === draft.base,
+    'STALE', 'The target note changed. Build a new draft against its current revision');
+  for (const ref of parseNote(draft.markdown, draft.note).sources) await readAt(vault, ref.id, ref.at);
+  await atomicText(await noteFile(vault, draft.note), draft.markdown, current !== null);
+  return { note: draft.note, digest, repeated: false };
+}
+
+export async function search(vault, term) {
+  requireThat(term.trim(), 'INPUT', 'Provide a nonempty search term');
+  const { ref, notes } = await readableNotes(vault);
+  const query = term.trim().toLowerCase();
+  const matches = notes.filter(n => [n.title, n.body, ...n.tags].some(s => s.toLowerCase().includes(query)))
+    .map(n => ({ id: n.id, title: n.title, sources: n.sources }));
+  return { vault: vault.config.id, ref, matches };
+}
