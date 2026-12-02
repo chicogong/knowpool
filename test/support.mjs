@@ -10,7 +10,8 @@ export const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL
   GIT_AUTHOR_NAME: 'KnowPool Test', GIT_AUTHOR_EMAIL: 'test@localhost',
   GIT_COMMITTER_NAME: 'KnowPool Test', GIT_COMMITTER_EMAIL: 'test@localhost' };
 
-export function context(t, mode = 'personal') {
+export function context(t, mode = 'personal', overrides = {}) {
+  const taskEnv = { ...env, ...overrides };
   const root = mkdtempSync(path.join(os.tmpdir(), 'knowpool-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const vault = path.join(root, 'vault');
@@ -18,7 +19,7 @@ export function context(t, mode = 'personal') {
   const bare = path.join(root, 'remote.git');
   mkdirSync(store);
   function invoke(where, ...args) {
-    const p = spawnSync(process.execPath, [cli, '--vault', where, ...args], { env, encoding: 'utf8' });
+    const p = spawnSync(process.execPath, [cli, '--vault', where, ...args], { env: taskEnv, encoding: 'utf8' });
     if (p.error) throw p.error;
     return p;
   }
@@ -34,7 +35,7 @@ export function context(t, mode = 'personal') {
     return JSON.parse(p.stderr).error;
   }
   function git(...args) {
-    const p = spawnSync('git', args, { cwd: root, env, encoding: 'utf8' });
+    const p = spawnSync('git', args, { cwd: root, env: taskEnv, encoding: 'utf8' });
     assert.equal(p.status, 0, p.stderr);
     return p.stdout.trim();
   }
