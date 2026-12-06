@@ -117,13 +117,16 @@ test('a partial pull can retry after a missing object and a divergent pull prese
   assert.equal(c.git('-C', c.bare, 'rev-parse', 'refs/heads/main'), remote);
 });
 
-test('the published package includes the PDF source and tests linked from the architecture atlas', () => {
+test('the npm package includes the bilingual guides, their local artwork and the atlas test fixtures', () => {
   const root = path.dirname(path.dirname(cli));
   const pack = spawnSync('npm', ['pack', '--dry-run', '--ignore-scripts', '--json'],
     { cwd: root, env, encoding: 'utf8' });
   assert.equal(pack.status, 0, pack.stderr);
   const [result] = JSON.parse(pack.stdout);
   const files = new Set(result.files.map(file => file.path));
-  for (const file of ['test/fixtures/two-pages.pdf', 'test/workflow.test.mjs', 'test/release.test.mjs'])
+  for (const file of [
+    'README.md', 'README.en.md', 'CHANGELOG.md', 'docs/brand/knowpool.svg', 'docs/brand/workflow.svg',
+    'test/fixtures/two-pages.pdf', 'test/workflow.test.mjs', 'test/release.test.mjs'
+  ])
     assert(files.has(file), 'Missing linked file ' + file);
 });
