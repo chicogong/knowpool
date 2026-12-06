@@ -1,6 +1,6 @@
 # 开发与验收计划
 
-`0.1.0-alpha.2` 面向个人资料和小团队试用，使用协议 `format: 1`。可下载的安装包在 GitHub Release，npm 的 `alpha` 标签由发布者批准后生效，开发与问题跟踪在产品 GitHub 仓。软件版与知识数据协议独立演进。
+`0.1.0-alpha.2` 使用协议 `format: 1`，已通过 npm 的 `alpha` 标签和 GitHub Release 公开发行。个人可开始试用。团队试点仍需在组织账号、两台独立设备上完成原件恢复和权限交接。数据格式的演进与软件发行分别编号。[安装说明](../README.md) · [知识建模提案](KNOWLEDGE-MODEL.md)
 
 ## 已实现的工程范围
 
@@ -19,6 +19,25 @@
 在源码根目录运行 `npm ci --offline --ignore-scripts`、`npm test`、`npm run demo` 和 `npm pack --dry-run`。完整适配器测试需要 Python 3、Poppler、rclone。GitHub Actions 的测试流水线安装这些组件。发布验收另外从 tarball 或 Registry 安装到空目录，检查安装的 CLI 版本与 SHA-512 完整性。
 
 云端检查使用专门的私有知识仓和合成原件。作者以贡献分支提交笔记，上传后从 Drive 独立下载 SHA-256 对应的对象，再推 Git。读者在新的检出目录恢复，打开 HTML 段落和 PDF 页，逐件比较字节。托管 PR 的检查与人类审核各留自己的记录。
+
+## 2026-12-06 的读取与恢复实测
+
+在 Apple M1、8 GiB、Node 24.23 上，两个 CLI 交替读取同一份已合并的团队仓。仓中有 1,000 篇合成笔记和一份共用原件。每条命令新启进程，各预热一次，再各测五次；每次检查完整 JSON 相等。两次操作均包含 CLI 启动。读路径改动只涉及 Git 取数和指定条目读取，数据格式仍为 v1。
+
+| 操作 | npm alpha.2 中位数 | 本次代码改进中位数 | 每次 Git 进程数 |
+| --- | ---: | ---: | ---: |
+| 搜索唯一命中 | 11,806 ms | 111 ms | 1,003 → 4 |
+| 打开指定笔记 | 11,796 ms | 96 ms | 1,003 → 4 |
+
+同机另外测得，alpha.2 在有 100 篇笔记、一个原件的目录后端上，即使内容无变化，2 / 20 / 60 个提交的同步中位数仍为 1.88 / 2.01 / 3.66 秒。下一步可缓存已验证的 Git 对象与提交树，同时保留旧版本引用校验和远端原件回读。云端验收当日，三份合成原件均可独立下载并匹配哈希，使用目录后端可恢复全部引用；通过 rclone 按路径在空缓存恢复时出现目录不存在，枚举同一路径又遇到 403 配额限制。团队试点需继续验证组织账号下的直连恢复。
+
+在本机用下列命令重跑。基准生成临时仓，记录每次耗时、Git 子进程数和内容断言。第二条需要先安装公开 alpha.2，并在本源码仓执行。
+
+```sh
+python3 benchmarks/cli.py --cli ./bin/knowpool.mjs --out /tmp/knowpool-benchmark.json
+python3 benchmarks/cli.py --cli "$(command -v knowpool)" --compare-cli ./bin/knowpool.mjs \
+  --interleave --sizes 1000 --out /tmp/knowpool-comparison.json
+```
 
 ## 试点与下个版本
 

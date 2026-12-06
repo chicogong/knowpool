@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
 import { branch, git, json, readFile, requireThat, withLock } from '../src/io.mjs';
-import { idOf, initVault, openVault } from '../src/vault.mjs';
+import { initVault, openVault } from '../src/vault.mjs';
 import { addSource, getSource, readAt, readableManifest } from '../src/sources.mjs';
-import { approve, createDraft, preview, readableNotes, search } from '../src/notes.mjs';
+import { approve, createDraft, preview, readableNote, search } from '../src/notes.mjs';
 import { changes, commit, pull, restore, sync, verify } from '../src/versioning.mjs';
 import { exportVault } from '../src/export.mjs';
 import { setup, installSkill } from '../src/setup.mjs';
@@ -110,13 +110,7 @@ async function main() {
       case 'draft show': return preview(vault, arg);
       case 'approve': return approve(vault, arg, need('digest'));
       case 'search': return search(vault, arg);
-      case 'show': {
-        idOf('note', arg);
-        const { ref, notes } = await readableNotes(vault);
-        const note = notes.find(n => n.id === arg);
-        requireThat(note, 'NOTE', 'No published note with that ID in this view');
-        return { ref, note };
-      }
+      case 'show': return readableNote(vault, arg);
       case 'status': return { vault: vault.config.id, mode: vault.config.mode, branch: branch(vault.root), changes: changes(vault) };
       case 'history': {
         const head = spawnSync('git', ['rev-parse', '--verify', '--quiet', 'HEAD'], { cwd: vault.root });

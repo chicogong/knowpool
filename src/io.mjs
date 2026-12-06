@@ -63,7 +63,10 @@ export function run(command, args, cwd, options = {}) {
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, ...options
   });
   if (proc.error) throw proc.error;
-  requireThat(proc.status === 0, 'TOOL', (proc.stderr || proc.stdout || command + ' failed').trim());
+  if (proc.status !== 0) {
+    const message = proc.stderr?.length ? proc.stderr : proc.stdout;
+    requireThat(false, 'TOOL', message?.length ? message.toString().trim() : command + ' failed');
+  }
   return proc.stdout;
 }
 export const git = (cwd, ...args) => run('git', args, cwd);
