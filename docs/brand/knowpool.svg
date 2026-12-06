@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">KnowPool</title>
+  <desc id="desc">A folded source page above two ripples.</desc>
+  <rect x="2" y="2" width="92" height="92" rx="23" fill="#153f3a"/>
+  <path d="M28 17h24l15 15v19c-7-2-14-1-22 3-6 3-12 4-17 2z" fill="#faf5e9"/>
+  <path d="M52 17v15h15z" fill="#94cabc"/>
+  <path d="M36 34h10m-10 8h19" fill="none" stroke="#285b52" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M20 63c10 5 18 5 28 0s18-5 28 0" stroke="#a8d8c9" stroke-width="5"/>
+    <path d="M25 74c8 3 15 2 23-2s15-5 23-2" stroke="#73ad9f" stroke-width="4"/>
+  </g>
+</svg>
