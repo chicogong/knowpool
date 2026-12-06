@@ -6,10 +6,14 @@
   "homepage": "https://github.com/chicogong/knowpool#readme",
   "bugs": { "url": "https://github.com/chicogong/knowpool/issues" },
   "publishConfig": { "access": "public", "tag": "alpha" },
-  "description": "Git-native, source-backed knowledge for individuals and teams",
+  "description": "A Git knowledge base for notes with citations to original files, reviewed drafts and portable exports",
+  "keywords": [
+    "knowledge-base", "knowledge-management", "citations", "provenance", "local-first",
+    "git", "markdown", "agent-skills", "cli"
+  ],
   "type": "module",
   "bin": { "knowpool": "bin/knowpool.mjs" },
   "engines": { "node": ">=22" },
   "scripts": { "test": "node --test test/*.test.mjs", "demo": "node examples/demo.mjs" },
-  "files": ["bin/", "src/", "skills/", "docs/", "examples/", "test/"]
+  "files": ["bin/", "src/", "skills/", "docs/", "examples/", "test/", "README.en.md", "CHANGELOG.md"]
 }

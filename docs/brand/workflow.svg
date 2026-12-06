@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="252" viewBox="0 0 640 252" role="img" aria-labelledby="title desc">
+  <title id="title">From original to reviewed note · 从原件到正式笔记</title>
+  <desc id="desc">Archive the original, draft a note with a citation, review it against the source, then find the note and reopen the cited page, paragraph or line.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1l7 4-7 4" fill="none" stroke="#38776c" stroke-width="2" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="250" rx="18" fill="#f7f8f3" stroke="#cbdcd3"/>
+  <g fill="none" stroke="#488476" stroke-width="2.4" marker-end="url(#arrow)">
+    <path d="M283 64h71"/>
+    <path d="M501 110v29"/>
+    <path d="M357 188h-71"/>
+    <path d="M140 144v-29" stroke-dasharray="3 4"/>
+  </g>
+  <g fill="#fff" stroke="#b5cec4" stroke-width="1.5">
+    <rect x="20" y="23" width="258" height="82" rx="13"/>
+    <rect x="362" y="23" width="258" height="82" rx="13"/>
+    <rect x="362" y="147" width="258" height="82" rx="13"/>
+    <rect x="20" y="147" width="258" height="82" rx="13" fill="#e3f0e7"/>
+  </g>
+  <g fill="#e6f1ea">
+    <circle cx="56" cy="64" r="19"/><circle cx="398" cy="64" r="19"/>
+    <circle cx="398" cy="188" r="19"/><circle cx="56" cy="188" r="19" fill="#c9e1d4"/>
+  </g>
+  <g fill="none" stroke="#285e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 54h9l5 5v15H49z M58 54v5h5 M53 65h6 M53 69h5"/>
+    <path d="M390 55h13v7 M404 67l-7 7-4 1 1-4 7-7z M393 59h5"/>
+    <path d="M391 178h13v20h-13z M395 188l3 3 8-9"/>
+    <circle cx="54" cy="186" r="6"/><path d="m59 191 5 5"/>
+  </g>
+  <g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif" fill="#173c33">
+    <g font-size="19" font-weight="650">
+      <text x="88" y="60">归档原件</text><text x="430" y="60">带引草稿</text>
+      <text x="430" y="184">对照原文审核</text><text x="88" y="184">检索并回到出处</text>
+    </g>
+    <g font-size="16" fill="#3b6559">
+      <text x="88" y="84">Archive the original</text><text x="430" y="84">Draft with a citation</text>
+      <text x="430" y="208">Review the evidence</text><text x="88" y="208">Find and cite</text>
+    </g>
+  </g>
+</svg>
