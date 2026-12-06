@@ -14,7 +14,7 @@
 | 命令 | `knowpool` | 包的 `bin` 映射到 `bin/knowpool.mjs`；源码启动用 `node bin/knowpool.mjs` |
 | Agent Skill | `knowpool` | 发布源位于 `skills/knowpool/SKILL.md`，项目安装到 `.agents/skills/knowpool/SKILL.md` |
 | 本地状态目录 / 跟踪配置 | `.knowpool/` / `knowpool.json` | 前者保存本机对象、草稿、写锁；后者随 Git 克隆 |
-| 软件版 / 协议版 | `0.1.0-alpha.1` / `format: 1` | 可独立演进。正式发行再使用 `vX.Y.Z` 标签 |
+| 软件版 / 协议版 | `0.1.0-alpha.2` / `format: 1` | 分别编号。GitHub 发行标签为 `v0.1.0-alpha.2` |
 | 许可证及官网 | MIT / GitHub README | [许可证](../LICENSE)；产品主页使用维护者控制的仓库地址 |
 
 默认命令使用全名，帮助、Skill、脚本均相同。`kp` 可作为用户自己的 shell 别名。公开包若采用 scope，安装名随 scope 变化，终端命令仍可保留 `knowpool`。[npm 的作用域公开包说明](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages)
@@ -29,7 +29,7 @@
 | `knowpool.com` | Verisign RDAP 返回 200 和 `KNOWPOOL.COM` 登记对象 | 官网规划不能假定持有该域名。[注册局 RDAP](https://rdap.verisign.com/com/v1/domain/knowpool.com) |
 | 其他候选 | `knowset`、`knowdock` 裸包接口同日也返回 404；KnowDock 已有教育资源网站 | 保留为讨论记录。当前源码采用一套工程名称。[KnowSet Registry](https://registry.npmjs.org/knowset) · [KnowDock Registry](https://registry.npmjs.org/knowdock) · [同名网站](https://www.knowdock.top/) |
 
-上表记录启动时的命名调查。当前发布目标为维护者控制的 GitHub 与 npm 名称；商标和独立域名另行评估。若将来换名，保留已创建知识仓的 UUID、来源 ID 和协议读入能力。
+上表记录启动时的命名调查。2026-12-06，维护者已在 npm 裸包 `knowpool` 上发布 `0.1.0-alpha.2`。商标和独立域名另行评估。若将来换名，保留已有知识仓的 UUID、来源 ID 和协议读入能力。[npm 发行页](https://www.npmjs.com/package/knowpool/v/0.1.0-alpha.2)
 
 ## 产品仓、数据仓与对象存储
 

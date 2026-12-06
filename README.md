@@ -8,15 +8,15 @@ KnowPool 让个人和团队用 Git 维护可追溯的知识。AI 用同一套 CL
 
 ## 安装与首次使用
 
-需要 Node.js 22+ 和 Git。从 GitHub Release 安装固定版本后，即可建立个人知识仓。
+需要 Node.js 22+ 和 Git。npm 的公开 `alpha` 标签提供试用版。
 
 ```sh
-npm install --global https://github.com/chicogong/knowpool/releases/download/v0.1.0-alpha.2/knowpool-0.1.0-alpha.2.tgz
+npm install --global knowpool@alpha
 knowpool doctor
 knowpool setup --vault ./vault-personal
 ```
 
-发布者批准 npm 预发布包后，可以用 `npm view knowpool dist-tags --json` 查询公开标签。出现 `alpha` 时即可通过 `npm install --global knowpool@alpha` 安装。
+要复现本次发行，请安装 `knowpool@0.1.0-alpha.2`。npm 与 GitHub 提供的压缩包已逐字节核对。[npm 发行页](https://www.npmjs.com/package/knowpool/v/0.1.0-alpha.2) · [GitHub 发行附件](https://github.com/chicogong/knowpool/releases/tag/v0.1.0-alpha.2)
 
 `setup` 初始化独立 Git 仓，并安装项目级 Agent Skill。已有知识仓可直接加入：
 
@@ -95,6 +95,7 @@ npm run demo
 演示用合成的[语音试点网页](examples/review.html)跑通草稿、审核、Git 和两个独立检出目录，从恢复的原件读回第 2 段并逐字节比较。基础运行没有第三方 npm 依赖。HTML 与 SQLite 适配器需要 Python 3，PDF 页级提取需要 Poppler 的 `pdftotext`，云盘传输需要 rclone，GitHub PR 需要已授权的 gh。`doctor` 报告本机可用的组件。
 
 - [全流程设计](docs/DESIGN.md)
+- [来源、结论与证据的建模提案](docs/KNOWLEDGE-MODEL.md)
 - [数据协议、命令与错误恢复](docs/PROTOCOL.md)
 - [路线图与验收边界](docs/ROADMAP.md)
 - [产品与仓库命名](docs/NAMING.md)

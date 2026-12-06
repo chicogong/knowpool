@@ -1,7 +1,7 @@
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { atomicText, dir, git, isHash, json, readFile, requireThat, sha, statOrNull } from './io.mjs';
+import { atomicText, dir, git, isHash, json, readFile, requireThat, run, sha, statOrNull } from './io.mjs';
 import { allowContribution, idOf, idTypes, localMainCommit } from './vault.mjs';
 import { readAt, validateLocator } from './sources.mjs';
 
@@ -56,14 +56,70 @@ export async function workingNotes(vault) {
   }));
 }
 
+// Git batch output uses byte lengths. Markdown and titles may contain arbitrary UTF-8 and newlines.
+function readBatch(root, entries, notes) {
+  if (!entries.length) return;
+  const bytes = run('git', ['cat-file', '--batch'], root, {
+    input: entries.map(entry => entry.oid).join('\n') + '\n', encoding: null
+  });
+  let offset = 0;
+  for (const { id, oid, size } of entries) {
+    const headerEnd = bytes.indexOf(10, offset);
+    const bodyEnd = headerEnd + 1 + size;
+    requireThat(headerEnd >= offset && bytes.toString('ascii', offset, headerEnd) === oid + ' blob ' + size
+      && bytes[bodyEnd] === 10, 'TOOL', 'Unexpected Git blob response for ' + id);
+    notes.push(parseNote(bytes.toString('utf8', headerEnd + 1, bodyEnd), id));
+    offset = bodyEnd + 1;
+  }
+  requireThat(offset === bytes.length, 'TOOL', 'Unexpected trailing Git batch data');
+}
+
 export async function readableNotes(vault) {
   if (vault.config.mode === 'personal') return { ref: 'worktree', notes: await workingNotes(vault) };
   const ref = localMainCommit(vault);
   if (!ref) return { ref: 'unborn-main', notes: [] };
-  const files = git(vault.root, 'ls-tree', '-r', '-z', '--name-only', ref, '--', 'knowledge').split('\0').filter(Boolean);
-  const notes = files.filter(f => /^knowledge\/note_[^/]+\.md$/.test(f))
-    .map(f => parseNote(git(vault.root, 'show', ref + ':' + f), path.basename(f, '.md')));
+  const tree = git(vault.root, 'ls-tree', '-rlz', ref, '--', 'knowledge');
+  const budget = 4 * 1024 * 1024;
+  let batch = [];
+  let bytes = 0;
+  const notes = [];
+  for (const record of tree.split('\0')) {
+    const tab = record.indexOf('\t');
+    const file = record.slice(tab + 1);
+    if (!/^knowledge\/note_[^/]+\.md$/.test(file)) continue;
+    const [, type, oid, length] = record.slice(0, tab).trim().split(/\s+/);
+    const id = path.basename(file, '.md');
+    const size = Number(length);
+    requireThat(type === 'blob' && Number.isSafeInteger(size) && size >= 0, 'FORMAT', 'Expected a note blob for ' + id);
+    const framedSize = oid.length + 8 + length.length + size;
+    if (bytes + framedSize > budget) {
+      readBatch(vault.root, batch, notes);
+      batch = [];
+      bytes = 0;
+    }
+    if (framedSize > budget) {
+      notes.push(parseNote(git(vault.root, 'cat-file', 'blob', oid), id));
+    } else {
+      batch.push({ id, oid, size });
+      bytes += framedSize;
+    }
+  }
+  readBatch(vault.root, batch, notes);
   return { ref, notes };
+}
+
+export async function readableNote(vault, id) {
+  idOf('note', id);
+  const missing = 'No published note with that ID in this view';
+  if (vault.config.mode === 'personal') {
+    const text = await currentText(vault, id);
+    requireThat(text !== null, 'NOTE', missing);
+    return { ref: 'worktree', note: parseNote(text, id) };
+  }
+  const ref = localMainCommit(vault);
+  const file = 'knowledge/' + id + '.md';
+  requireThat(ref && git(vault.root, 'ls-tree', '-z', '--name-only', ref, '--', file) === file + '\0', 'NOTE', missing);
+  return { ref, note: parseNote(git(vault.root, 'show', ref + ':' + file), id) };
 }
 
 export async function createDraft(vault, { title, bodyFile, sources, locators, update, type, tags }) {
