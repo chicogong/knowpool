@@ -73,6 +73,8 @@ kp export --out ./knowledge-export
 
 Open `knowledge-export/index.html` to browse the notes and originals. The export also includes Markdown and a CSV catalog. PDF links include the cited page, and filename collisions are disambiguated.
 
+![Offline exported static reader with keyword and tag filtering, inline full-body preview, and direct citation links to original files.](docs/brand/export-reader.png)
+
 To search across vaults, register the ones you want to include. Each group of results carries its own vault ID and revision.
 
 ```sh
