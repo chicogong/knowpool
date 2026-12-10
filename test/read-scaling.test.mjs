@@ -65,6 +65,8 @@ test('multi-term search ranks title matches first with snippets and export write
   const exp = c.ok('export', '--out', outDir);
   const indexHtml = readFileSync(exp.index, 'utf8');
   assert.match(indexHtml, /id="q"/);
+  assert.match(indexHtml, /id="note-count"/);
+  assert.match(indexHtml, /class="body-toggle"/);
   assert.match(indexHtml, /data-search=/);
   assert.match(indexHtml, /Endpoint Threshold Decision/);
 });

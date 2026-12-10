@@ -93,20 +93,24 @@ export async function exportVault(vault, target) {
       const citations = refs.map(ref => '- ' + ref.at + ' · [原件](../' + ref.url + ') · `' + ref.id + '`');
       await fs.writeFile(path.join(notes, file), ['# ' + n.title, n.body, '## 来源', citations.join('\n'), ''].join('\n\n'));
       const excerpt = n.body.replace(/\s+/g, ' ').slice(0, 180) + (n.body.length > 180 ? '…' : '');
-      const searchText = [n.title, n.type, ...n.tags, excerpt, ...refs.map(r => r.label + ' ' + r.id)].join(' ').toLowerCase();
-      const tagHtml = n.tags.map(t => '<span class="tag">' + html(t) + '</span>').join('');
+      const searchText = [n.title, n.type, ...n.tags, n.body, ...refs.map(r => r.label + ' ' + r.id)].join(' ').toLowerCase();
+      const tagHtml = n.tags.map(t => '<button type="button" class="tag" data-tag="' + html(t) + '">#' + html(t) + '</button>').join('');
+      const fullBodyHtml = n.body.trim()
+        ? '<details class="body-toggle"><summary>展开全文</summary><div class="full-body">' + html(n.body.trim()) + '</div></details>'
+        : '';
       items.push(
-        '<li class="card" data-search="' + html(searchText) + '">' +
+        '<li class="card" data-search="' + html(searchText) + '" data-kind="note">' +
         '<div class="card-head"><a class="card-title" href="' + href('notes/' + file) + '">' + html(n.title) + '</a>' +
         '<span class="badge">' + html(n.type) + '</span></div>' +
         '<p class="excerpt">' + html(excerpt) + '</p>' +
+        fullBodyHtml +
         (tagHtml ? '<div class="tags">' + tagHtml + '</div>' : '') +
         '<ul class="refs">' + refs.map(ref => '<li><a href="' + html(ref.url) + '">' + html(ref.label) + '</a></li>').join('') + '</ul></li>'
       );
     }
     await fs.writeFile(path.join(staging, 'catalog.csv'), rows.join('\r\n') + '\r\n');
     const originalLinks = sources.map(m =>
-      '<li class="src-item" data-search="' + html((m.filename + ' ' + m.id + ' ' + m.kind).toLowerCase()) + '">' +
+      '<li class="src-item" data-search="' + html((m.filename + ' ' + m.id + ' ' + m.kind).toLowerCase()) + '" data-kind="source">' +
       '<a href="' + html(href(paths.get(m.id))) + '">' + html(m.filename) + '</a>' +
       '<span class="meta">' + html(m.kind + ' · ' + m.id + ' · ' + m.sha256.slice(0, 12)) + '</span></li>'
     );
@@ -117,29 +121,40 @@ export async function exportVault(vault, target) {
       'main{max-width:920px;margin:0 auto;padding:32px 20px 64px}header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}',
       'h1{margin:0;font-size:26px;letter-spacing:-.02em}h2{margin:28px 0 12px;font-size:17px}.sub{color:var(--muted);font-size:13px;margin:4px 0 0}',
       '.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0}.bar input{flex:1 1 260px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}',
-      '.pill{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:12px;text-decoration:none}',
-      '.pill:hover{border-color:var(--accent);color:var(--accent)}.grid{list-style:none;padding:0;margin:0;display:grid;gap:12px}',
+      '.pill{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:12px;text-decoration:none;cursor:default}',
+      'a.pill,button.pill{cursor:pointer}a.pill:hover,button.pill:hover{border-color:var(--accent);color:var(--accent)}',
+      '.grid{list-style:none;padding:0;margin:0;display:grid;gap:12px}',
       '.card{padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}',
       '.card-head{display:flex;gap:10px;align-items:center;justify-content:space-between}.card-title{font-weight:700;font-size:16px;color:var(--ink);text-decoration:none}',
       '.card-title:hover{color:var(--accent)}.badge{padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--accent);font-size:11px;font-weight:600;text-transform:uppercase}',
-      '.excerpt{margin:8px 0 10px;color:var(--muted);font-size:13.5px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}',
-      '.tag{padding:2px 7px;border-radius:4px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;color:var(--muted)}',
+      '.excerpt{margin:8px 0 10px;color:var(--muted);font-size:13.5px}',
+      '.body-toggle{margin:0 0 10px}.body-toggle summary{cursor:pointer;font-size:12.5px;color:var(--accent);user-select:none;display:inline-block}',
+      '.body-toggle summary:hover{text-decoration:underline}.full-body{margin-top:8px;padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13.5px;line-height:1.65;white-space:pre-wrap;color:var(--ink)}',
+      '.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}',
+      '.tag{padding:2px 8px;border-radius:4px;background:var(--bg);border:1px solid var(--line);font:11.5px/1.4 inherit;color:var(--muted);cursor:pointer;transition:border-color 120ms,color 120ms}',
+      '.tag:hover{border-color:var(--accent);color:var(--accent)}',
       '.refs{margin:8px 0 0;padding-left:18px;font-size:13px}.refs a,.src-item a{color:var(--accent);text-decoration:none}.refs a:hover,.src-item a:hover{text-decoration:underline}',
       '.src-item{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px}',
       '.meta{color:var(--muted);font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}.hidden{display:none!important}'
     ].join('');
     const filterJs =
-      'const q=document.getElementById("q"),items=document.querySelectorAll("[data-search]");' +
-      'q&&q.addEventListener("input",()=>{const terms=q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);' +
-      'items.forEach(el=>{const hay=el.getAttribute("data-search")||"";el.classList.toggle("hidden",!terms.every(t=>hay.includes(t)));});});';
+      'const q=document.getElementById("q"),clearBtn=document.getElementById("clear-q"),countEl=document.getElementById("note-count"),items=[...document.querySelectorAll("[data-search]")],totalNotes=items.filter(el=>el.dataset.kind==="note").length;' +
+      'function applyFilter(){const raw=q?q.value.trim():"";const terms=raw.toLowerCase().split(/\\s+/).filter(Boolean);let visNotes=0;' +
+      'items.forEach(el=>{const hay=el.getAttribute("data-search")||"";const show=terms.every(t=>hay.includes(t));el.classList.toggle("hidden",!show);if(show&&el.dataset.kind==="note")visNotes++;});' +
+      'if(countEl)countEl.textContent=terms.length?(visNotes+" / "+totalNotes+" 条笔记"):(totalNotes+" 条笔记");' +
+      'if(clearBtn)clearBtn.classList.toggle("hidden",!terms.length);}' +
+      'q&&q.addEventListener("input",applyFilter);' +
+      'clearBtn&&clearBtn.addEventListener("click",()=>{q.value="";applyFilter();q.focus();});' +
+      'document.addEventListener("click",e=>{const btn=e.target.closest("[data-tag]");if(!btn||!q)return;q.value=btn.dataset.tag;applyFilter();});';
     await fs.writeFile(
       path.join(staging, 'index.html'),
       '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>KnowPool 知识导出</title><style>' + css + '</style></head><body><main>' +
       '<header><div><h1>KnowPool 知识导出</h1><p class="sub">' + html(vault.config.id + ' · ' + view.ref) + '</p></div>' +
       '<a class="pill" href="catalog.csv">下载 catalog.csv (' + sources.length + ' 份原件)</a></header>' +
-      '<div class="bar"><input id="q" type="search" placeholder="筛选笔记标题、标签、摘要或原件文件名…" aria-label="筛选导出内容">' +
-      '<span class="pill">' + view.notes.length + ' 条笔记</span><span class="pill">' + sources.length + ' 份原件</span></div>' +
+      '<div class="bar"><input id="q" type="search" placeholder="筛选笔记标题、标签、正文或原件文件名…" aria-label="筛选导出内容">' +
+      '<button id="clear-q" type="button" class="pill hidden">清空</button>' +
+      '<span id="note-count" class="pill">' + view.notes.length + ' 条笔记</span><span class="pill">' + sources.length + ' 份原件</span></div>' +
       '<h2>知识与出处</h2><ul class="grid">' + items.join('') + '</ul>' +
       '<h2>原始资料</h2><ul class="grid">' + originalLinks.join('') + '</ul>' +
       '</main><script>' + filterJs + '</script></body></html>\n'
