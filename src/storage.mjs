@@ -17,14 +17,18 @@ async function transfer(from, to, m) {
   checkBytes(await fingerprint(target), m);
 }
 
+const TRANSIENT_RCLONE_RE = /requests per minute|rateLimitExceeded|userRateLimitExceeded|429 Too Many Requests|500 Internal Server Error|502 Bad Gateway|503 Service Unavailable|504 Gateway Timeout|connection reset|i\/o timeout|unexpected EOF/i;
+
 async function rclone(...args) {
   for (let attempt = 0; ; attempt++) {
     try {
       return run('rclone', [...args, '--retries', '2', '--low-level-retries', '3', '--contimeout', '15s',
         '--timeout', '2m', '--tpslimit', '2', '--tpslimit-burst', '1']);
     } catch (error) {
-      if (attempt >= 2 || !/requests per minute|rateLimitExceeded|userRateLimitExceeded|429 Too Many Requests/i.test(error.message)) throw error;
-      await delay(attempt === 0 ? 20000 : 60000);
+      if (attempt >= 2 || !TRANSIENT_RCLONE_RE.test(error.message)) throw error;
+      const base = attempt === 0 ? 15000 : 45000;
+      const jitter = Math.floor(Math.random() * 5000);
+      await delay(base + jitter);
     }
   }
 }
@@ -62,7 +66,7 @@ export async function openStore(vault, { storeDir, cloud }, create = false) {
     const folder = await fs.mkdtemp(path.join(await dir(vault.local, 'tmp'), 'readback-'));
     const file = path.join(folder, 'object');
     try {
-      await rclone('copyto', remoteFile(m), file);
+      await rclone('copyto', '--no-traverse', remoteFile(m), file);
       if (install) await storeBytes(vault.local, file, m);
       else checkBytes(await fingerprint(file), m);
     } catch (e) { throw Object.assign(new Error(m.id + ': ' + e.message), { code: e.code }); }
@@ -74,7 +78,7 @@ export async function openStore(vault, { storeDir, cloud }, create = false) {
       const file = await objectPath(vault.local, m.sha256);
       if (await statOrNull(file)) {
         checkBytes(await fingerprint(file), m);
-        await rclone('copyto', file, remoteFile(m), '--ignore-existing');
+        await rclone('copyto', '--no-traverse', file, remoteFile(m), '--ignore-existing');
       }
       await receive(m, false);
     },

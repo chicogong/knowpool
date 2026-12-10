@@ -46,3 +46,25 @@ test('team reads retain merged Git content across byte-framed batches and UTF-8 
   const absent = 'note_70000000-0000-4000-a000-000000000005';
   assert.equal(c.fail('show', absent), 'NOTE');
 });
+
+test('multi-term search ranks title matches first with snippets and export writes a filterable index', t => {
+  const c = context(t);
+  const s = c.ok('source', 'add', c.file('pilot.txt', 'line 1\nendpoint threshold 450ms'));
+  const d1 = c.ok('draft', 'create', '--title', 'General Meeting Notes', '--body-file', c.file('b1.md', 'Mentioned endpoint threshold 450ms inside body only.'), '--source', s.id, '--at', 'line:2');
+  c.ok('approve', d1.draft, '--digest', d1.digest);
+  const d2 = c.ok('draft', 'create', '--title', 'Endpoint Threshold Decision', '--body-file', c.file('b2.md', 'Adopted 450ms after review.'), '--source', s.id, '--at', 'line:2');
+  c.ok('approve', d2.draft, '--digest', d2.digest);
+
+  const ranked = c.ok('search', 'endpoint 450ms');
+  assert.equal(ranked.matches.length, 2);
+  assert.equal(ranked.matches[0].id, d2.note);
+  assert.ok(ranked.matches[0].snippet.includes('450ms'));
+  assert.equal(ranked.matches[0].type, 'note');
+
+  const outDir = path.join(c.root, 'exported');
+  const exp = c.ok('export', '--out', outDir);
+  const indexHtml = readFileSync(exp.index, 'utf8');
+  assert.match(indexHtml, /id="q"/);
+  assert.match(indexHtml, /data-search=/);
+  assert.match(indexHtml, /Endpoint Threshold Decision/);
+});
