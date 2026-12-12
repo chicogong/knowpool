@@ -178,11 +178,54 @@ export async function approve(vault, id, digest) {
   return { note: draft.note, digest, repeated: false };
 }
 
+function buildSnippet(body, terms) {
+  const flat = body.replace(/\s+/g, ' ').trim();
+  if (flat.length <= 160) return flat;
+  const lower = flat.toLowerCase();
+  let hit = -1;
+  for (const term of terms) {
+    const pos = lower.indexOf(term);
+    if (pos !== -1 && (hit === -1 || pos < hit)) hit = pos;
+  }
+  if (hit === -1) return flat.slice(0, 157) + '…';
+  const start = Math.max(0, hit - 48);
+  const end = Math.min(flat.length, start + 160);
+  return (start > 0 ? '…' : '') + flat.slice(start, end).trim() + (end < flat.length ? '…' : '');
+}
+
 export async function search(vault, term) {
   requireThat(term.trim(), 'INPUT', 'Provide a nonempty search term');
   const { ref, notes } = await readableNotes(vault);
   const query = term.trim().toLowerCase();
-  const matches = notes.filter(n => [n.title, n.body, ...n.tags].some(s => s.toLowerCase().includes(query)))
-    .map(n => ({ id: n.id, title: n.title, sources: n.sources }));
-  return { vault: vault.config.id, ref, matches };
+  const terms = query.split(/\s+/).filter(Boolean);
+  const scored = [];
+  for (const n of notes) {
+    const title = n.title.toLowerCase();
+    const body = n.body.toLowerCase();
+    const tagText = n.tags.join(' ').toLowerCase();
+    const combined = `${title} ${tagText} ${body}`;
+    if (!terms.every(t => combined.includes(t))) continue;
+    let score = 0;
+    if (title.includes(query)) score += 100;
+    for (const t of terms) {
+      if (title.includes(t)) score += 30;
+      if (tagText.includes(t)) score += 15;
+      if (body.includes(t)) score += 5;
+    }
+    scored.push({
+      score,
+      updated: n.updated,
+      item: {
+        id: n.id,
+        title: n.title,
+        type: n.type,
+        tags: n.tags,
+        updated: n.updated,
+        snippet: buildSnippet(n.body, terms),
+        sources: n.sources
+      }
+    });
+  }
+  scored.sort((a, b) => b.score - a.score || b.updated.localeCompare(a.updated) || a.item.id.localeCompare(b.item.id));
+  return { vault: vault.config.id, ref, matches: scored.map(entry => entry.item) };
 }

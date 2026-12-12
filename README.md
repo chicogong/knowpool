@@ -73,6 +73,8 @@ kp export --out ./knowledge-export
 
 导出目录带 `index.html`、可读 Markdown、原件和 `catalog.csv`。索引和笔记中的链接直达原件，PDF 链接保留物理页码。已有用户文件受保护。同名文件按哈希消歧。团队导出以本机已合并的 main 为准。
 
+![离线导出的静态阅读页，支持关键词与标签筛选、卡片内展开全文以及点击引用直达原件。](docs/brand/export-reader.png)
+
 可显式注册多个仓，跨仓检索的结果带各自的仓 ID 和版本。
 
 ```sh
